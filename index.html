@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MP2 History Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for a history test: clear, a little ceremonial
+   IDEA the two chambers of Parliament: Commons green benches, Lords red benches
+   PICTURE the big flashcard, its year or term set large like a printed broadsheet heading
+   COLOUR white ground, Commons green band, Lords red accent, one hue per topic
+   TYPE Libre Caslon Display headings + Atkinson Hyperlegible text
+   LAYOUT green band with title, progress and sticky tabs; the tool fills the first screen; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1412);--ink:light-dark(#161a19,#eef2ef);--mut:light-dark(#55605c,#a9b6b1);--band:light-dark(#0f5a46,#0d2f26);--red:light-dark(#b3261e,#ff7d72);--ok:light-dark(#17773f,#55d38b);--panel:light-dark(#f3f6f4,#16201c);--line:light-dark(#d5ddd9,#2c3a35);--okbg:light-dark(#e2f4e8,#123222);--badbg:light-dark(#fce6e4,#3b1716);--t1:light-dark(#0f5a46,#4fd1a5);--t2:light-dark(#b06b00,#ffc35c);--t3:light-dark(#2457c5,#8aaeff);--t4:light-dark(#b3261e,#ff7d72);--t5:light-dark(#7b3fa0,#cf9ff2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.08;margin:0}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-top:28px}
+.hd{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+.hd h1{font-size:clamp(34px,5.4vw,52px);text-wrap:balance}
+.hd p{margin:8px 0 0;color:#d4e6de;max-width:56ch}
+.hd a{color:#fff;font-weight:700}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:400 32px/1 "Libre Caslon Display",serif;white-space:nowrap}
+.stat span{font-size:14px;color:#d4e6de}
+.nav{position:sticky;top:0;z-index:9;background:var(--band)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-top:14px}
+.tabs button{flex:none;font:700 16px "Atkinson Hyperlegible",sans-serif;color:#fff;background:transparent;border:0;border-radius:12px 12px 0 0;padding:12px 18px;min-height:48px;cursor:pointer}
+.tabs button:hover{background:rgba(255,255,255,.12)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-top:24px;padding-bottom:44px}
+.view{display:none}.view.on{display:block}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.no{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.lbl{font-size:14px;color:var(--mut);margin-right:4px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;margin-top:18px}
+.card{perspective:1400px;width:100%;height:min(380px,60vh);min-height:320px;background:none;border:0;padding:0;cursor:pointer;display:block;text-align:left}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;border:2px solid var(--line);background:var(--panel);padding:24px clamp(20px,4vw,40px);display:flex;flex-direction:column;overflow:auto}
+.face::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:18px 18px 0 0;background:var(--tc,var(--band))}
+.back{transform:rotateY(180deg);background:var(--bg);border-color:var(--ink)}
+.tag{font-size:14px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between;gap:12px;margin-top:4px}
+.big{font:400 clamp(40px,7vw,76px)/1.02 "Libre Caslon Display",serif;text-align:center;margin:auto 0;text-wrap:balance}
+.mid{font-size:clamp(21px,2.8vw,28px);line-height:1.3;text-align:center;margin:auto 0;text-wrap:balance}
+.hint{font-size:14px;color:var(--mut);text-align:center}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.acts .btn{min-width:118px}
+.side{border-left:2px solid var(--line);padding-left:26px}
+.side h3{font-size:24px;margin-bottom:6px}
+.side p{font-size:15px;color:var(--mut)}
+.meter{margin:12px 0}
+.meter .l{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.meter .bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter .bar i{display:block;height:100%;border-radius:5px}
+kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.qz{max-width:840px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:16px 0}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.qq{font-size:clamp(21px,2.6vw,27px);line-height:1.3;margin:10px 0 18px;text-wrap:balance}
+.qq .blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--red);margin:0 4px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-size:15px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.tf{grid-template-columns:1fr 1fr}
+.fb{margin-top:16px;padding:14px 18px;border-radius:14px;border-left:6px solid var(--ok);background:var(--okbg)}
+.fb.bad{border-color:var(--red);background:var(--badbg)}
+.score{font:400 clamp(60px,10vw,96px)/1 "Libre Caslon Display",serif}
+.miss{padding:0;list-style:none}
+.miss li{padding:12px 0;border-bottom:1px solid var(--line)}
+.miss small{display:block;color:var(--mut);font-size:15px}
+.tin{display:flex;gap:10px;flex-wrap:wrap}
+.tin input{flex:1 1 220px;font-size:18px;min-height:52px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.tin input:focus{border-color:var(--ink);outline:none}
+.mgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;margin-top:16px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mt{min-height:58px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;line-height:1.3}
+.mt.t{font-weight:700;font-size:16px}
+.mt[aria-pressed=true]{border-color:var(--band);background:var(--panel);box-shadow:inset 0 0 0 2px var(--band)}
+.mt.done{border-color:var(--ok);background:var(--okbg);opacity:.5;cursor:default}
+.mt.bad{border-color:var(--red);background:var(--badbg)}
+.timer{font:400 34px/1 "Libre Caslon Display",serif;white-space:nowrap}
+.pool,.ans{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:12px;border-radius:14px;border:2px dashed var(--line)}
+.ans{border-style:solid;background:var(--panel);flex-direction:column;flex-wrap:nowrap}
+.pool button,.ans button{min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;font-size:15px}
+.ans button.right{border-color:var(--ok);background:var(--okbg)}.ans button.wrong{border-color:var(--red);background:var(--badbg)}
+.ans button small{font-weight:700;margin-right:8px}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.fix h3{grid-column:1/-1;font-size:22px}
+.fix p{margin:4px 0}.fix small{display:block;font-weight:700;font-size:13px;color:var(--mut)}
+.fix .y{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--red)}
+.how{background:var(--panel);border-top:2px solid var(--line);padding-top:40px;padding-bottom:48px}
+.how h2{font-size:clamp(28px,3.4vw,36px);margin-bottom:18px}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.hgrid h3{font-size:21px;margin-bottom:6px}
+.hgrid p{margin:0;font-size:16px}
+.hgrid a,.plan a{color:var(--red);font-weight:700}
+.plan{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:2px solid var(--line);padding-top:18px}
+.plan p{margin:0}
+@media(max-width:900px){.fl{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0;border-top:2px solid var(--line);padding-top:14px}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hgrid,.plan,.fix,.mgrid{grid-template-columns:minmax(0,1fr)}.stats{gap:18px}.stat b{font-size:26px}.card{height:400px}.acts .btn{flex:1;min-width:0}.tf{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.inner,.prog i{transition:none}}
+</style></head><body>
+<header class="band top"><div class="wrap"><div class="hd">
+<div><h1>An Age of Democracy and Progress</h1><p>MP2 history review from Ryan's notes: Britain, the Victorian Age, Ireland, U.S. expansion, the Civil War and social change. Read the <a href="https://claude.ai/artifact/EY2wR81jiMoRucmg4PEAW1">study guide</a> first.</p></div>
+<div class="stats"><div class="stat"><b id="sKnown">0</b><span>flashcards known</span></div><div class="stat"><b id="sBest">–</b><span>best quiz</span></div><div class="stat"><b id="sMatch">–</b><span>best match time</span></div></div>
+</div></div></header>
+<div class="nav band"><div class="wrap"><nav class="tabs" role="tablist" aria-label="Study modes">
+<button role="tab" data-v="cards">Flashcards</button><button role="tab" data-v="quiz">Quiz</button><button role="tab" data-v="write">Write</button><button role="tab" data-v="match">Match</button><button role="tab" data-v="fixes">Note fixes</button>
+</nav></div></div>
+
+<main class="band"><div class="wrap">
+<section class="view" id="v-cards">
+<div class="row" id="fTopic"></div>
+<div class="fl"><div>
+<button class="card" id="card" aria-label="Flashcard, press to flip"><div class="inner"><div class="face front" id="cf"></div><div class="face back" id="cb"></div></div></button>
+<div class="acts" id="cActs"><button class="btn no" id="again">Again</button><button class="btn" id="flipB">Flip</button><button class="btn ok" id="got">Got it</button></div>
+</div>
+<aside class="side"><h3>Your deck</h3><div id="meters"></div>
+<p>Say the answer out loud before flipping. Cards you miss come back three cards later. On a phone, swipe right for got it and left for again.</p>
+<p><kbd>Space</kbd> flip <kbd>1</kbd> again <kbd>2</kbd> got it</p>
+<div class="row"><button class="btn" id="shuf">Shuffle</button><button class="chip" id="rev" aria-pressed="false">Show meaning first</button></div></aside></div>
+</section>
+
+<section class="view" id="v-quiz"><div class="qz">
+<div class="row" id="qTopic"></div><div class="row" id="qKind"></div>
+<div class="row"><span class="lbl">Questions</span><select id="qCount" class="chip"><option>10</option><option selected>20</option><option value="999">All</option></select><button class="chip" id="qMiss" aria-pressed="false">Only my mistakes</button><button class="btn pri" id="qStart">New quiz</button></div>
+<div id="qBox"></div></div></section>
+
+<section class="view" id="v-write"><div class="qz">
+<div class="row" id="wKind"></div><div class="row" id="wTopic"></div>
+<div class="prog"><i id="wProg"></i></div>
+<div class="tag" id="wTag"></div><div class="qq" id="wQ"></div>
+<form class="tin" id="wForm"><input id="wIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn pri" id="wBtn">Check</button><button type="button" class="btn" id="wHint">Hint</button><button type="button" class="btn" id="wShow">Show</button></form>
+<div id="wFb"></div><p id="wScore" style="color:var(--mut)"></p></div></section>
+
+<section class="view" id="v-match"><div class="qz" style="max-width:1000px">
+<div class="row" id="mTopic"></div>
+<div class="row" style="justify-content:space-between;margin-top:14px"><p style="margin:0;color:var(--mut)">Tap an item on the left, then its match on the right. Beat your best time.</p><div class="row"><span class="timer" id="mTime">0.0s</span><button class="btn pri" id="mNew">New round</button></div></div>
+<div id="mBox"></div><div id="mFb"></div></div></section>
+
+
+<section class="view" id="v-fixes"><div class="qz" style="max-width:1000px">
+<h2 style="font-size:34px">Fix these in your notes</h2>
+<p style="color:var(--mut)">Everything else in the notes checks out. The site and the study guide already use the fixed versions.</p>
+<div id="fixList"></div></div></section>
+</div></main>
+
+<section class="band how"><div class="wrap">
+<h2>How to study this so it sticks</h2>
+<div class="hgrid">
+<div><h3>Recall, don't reread</h3><p>Use <a href="#write">Write</a> and say flashcard answers before flipping. Pulling an answer out of memory is what makes it stay.</p></div>
+<div><h3>Space it out</h3><p>Three short sessions on different days beat one long cram. Missed cards and blanks come back until you get them.</p></div>
+<div><h3>Mix the topics</h3><p>Take the <a href="#quiz">quiz</a> on all topics at once, like the real test. Switching topics trains you to tell similar facts apart.</p></div>
+<div><h3>Race the clock</h3><p>Play <a href="#match">Match</a> until you can clear a round fast with no misses. Speed shows the terms are really locked in.</p></div>
+</div>
+<div class="plan">
+<p><b>Day 1.</b> Read the study guide and <a href="#fixes">note fixes</a>. Go through every flashcard until each one is known.</p>
+<p><b>Day 2.</b> Write mode on every fill-in-the-blank, then three Match rounds.</p>
+<p><b>Night before.</b> One 20-question quiz, redo your mistakes, one Match round. Then sleep.</p>
+</div></div></section>
+
+<script>
+{
+const T={1:'Britain & Victoria',2:'Ireland',3:'U.S. expansion',4:'Civil War',5:'Social changes'};
+const terms=[
+[1,'Parliament','Britain\'s lawmaking body; it holds the real power',[]],
+[1,'Monarch','King or queen; Britain\'s head of state, with little real power',['king','queen','the monarch']],
+[1,'House of Lords','House of Parliament whose members inherit their seats or are appointed',['lords']],
+[1,'House of Commons','House of Parliament whose members are elected',['commons']],
+[1,'Suffrage','The right to vote',[]],
+[1,'Reform Act of 1832','British law that gave the wealthy middle class the right to vote',['reform act','the reform act']],
+[1,'Queen Victoria','Queen whose long reign shifted power to Parliament and the prime minister',['victoria']],
+[1,'Prime minister','Head of Britain\'s government; gained power during Victoria\'s reign',['the prime minister']],
+[1,'Symbolic ruler','A monarch with a title but no political power',['symbolic','symbolic rulers']],
+[1,'Victorian manners','Strict rules of behavior for proper ladies and gentlemen',[]],
+[2,'Home rule','Self-government; given to Southern Ireland after WWI',[]],
+[2,'Northern Ireland','The part of Ireland that stayed in the United Kingdom',[]],
+[2,'Southern Ireland','The part of Ireland that got home rule and later full independence',['republic of ireland','ireland']],
+[3,'Manifest destiny','Belief that the U.S. had the right to rule North America from the Atlantic to the Pacific',[]],
+[3,'Indian Removal Act','Law that let the government remove Native Americans from U.S. territories',['indian removal act of 1830']],
+[3,'Louisiana Purchase','Land bought from France',[]],
+[3,'Florida Cession','Land gained from Spain',['florida']],
+[3,'Texas Annexation','Adding Texas to the U.S.',['texas']],
+[3,'Oregon','Land gained from England (Britain)',['oregon territory','oregon country']],
+[3,'Mexican Cession','Land gain of California and the Southwest from Mexico',[]],
+[3,'Annexation','Adding a territory to a country',['annex']],
+[3,'Cession','Land handed over by another country',[]],
+[4,'Secede','To withdraw from the Union',['secession']],
+[4,'Union','The United States as one nation; the North in the Civil War',['the union']],
+[4,'Abraham Lincoln','President who issued the Emancipation Proclamation',['lincoln']],
+[4,'Emancipation Proclamation','Lincoln\'s order during the Civil War that freed the slaves',[]],
+[4,'13th Amendment','Officially ended slavery in the U.S. after the Civil War',['13th','thirteenth amendment','13']],
+[4,'Segregation','The legal separation of the races',[]],
+[5,'Immigration','Moving to a new country to live; more than 20 million came to the U.S. after the Civil War',['immigrants']],
+[5,'Progressives','Reformers around 1900 who pushed for laws to fix social problems',['progressive','progressivism']],
+[5,'Child labor','Children working jobs; Progressives wanted to ban it',['child labour']],
+[5,'Monopoly','One company controlling a whole industry; Progressives wanted to regulate them',['monopolies']],
+[5,'19th Amendment','Gave U.S. women the right to vote',['19th','nineteenth amendment','19']],
+[5,'Leisure time','Free time outside of work; grew as workdays shortened',['leisure']],
+[5,'Music halls','Theaters for songs and shows; a popular leisure activity',['music hall']],
+[5,'Silent movies','Films with no sound; 10,000 theaters in the U.S.',['silent films']],
+[5,'Olympics','First modern games were held in Greece',['olympic games','modern olympics']]];
+const blanks=[
+[1,'In Britain the ___ is the head of state, but Parliament holds the real power.',['monarch','king','queen']],
+[1,'Under the British system of government, ___ holds the real power.',['parliament']],
+[1,'Members of the House of ___ inherit their seats or are appointed.',['lords']],
+[1,'Members of the House of ___ are elected.',['commons']],
+[1,'In the early 1800s only about ___% of the people could vote.',['5','five']],
+[1,'The Reform Act of 1832 gave the wealthy ___ class the right to vote.',['middle']],
+[1,'Another word for the right to vote is ___.',['suffrage']],
+[1,'By about 1911, only about ___% of British men were registered to vote.',['63']],
+[1,'Women were paid about ___ of what men earned at work.',['half','50%','50']],
+[1,'Women were rarely given the chance to attend a ___.',['university','college']],
+[1,'Women could only divorce if adultery was accompanied by ___.',['cruelty']],
+[1,'During Victoria\'s reign, power shifted to Parliament and the ___.',['prime minister','pm']],
+[1,'Monarchs became ___ rulers with no political power.',['symbolic']],
+[1,'A proper gentleman never speaks to a lady unless she speaks ___.',['first']],
+[1,'A proper gentleman gets out of the ___ first to help a lady out.',['carriage']],
+[1,'A proper gentleman never ___ in a lady\'s presence.',['smokes','smoke']],
+[1,'A proper lady never walks ___ if she is unmarried and under 30.',['alone']],
+[1,'A proper lady never goes to a ___ without an escort.',['ball']],
+[1,'A proper lady never goes to a ball without an ___.',['escort']],
+[2,'After WWI, Irish fighters attacked and killed British ___.',['officials']],
+[2,'___ Ireland stayed part of the United Kingdom.',['northern']],
+[2,'Self-government for a region is called ___.',['home rule']],
+[3,'___ was the belief that the U.S. had the right to rule North America from the Atlantic to the Pacific.',['manifest destiny']],
+[3,'In 1783, after the Revolutionary War, the U.S. gained land east of the ___ River.',['mississippi']],
+[3,'The U.S. got the Louisiana Purchase from ___.',['france']],
+[3,'The U.S. gained Florida from ___ in 1819.',['spain']],
+[3,'The Mexican Cession of 1848 gave the U.S. California and the ___.',['southwest']],
+[4,'The Civil War started because Southern states wanted to ___ from the Union.',['secede']],
+[4,'The ___ was against slavery and the South was for it.',['north']],
+[4,'___ issued the Emancipation Proclamation.',['abraham lincoln','lincoln','president lincoln']],
+[4,'The ___ Amendment officially ended slavery in December 1865.',['13th','13','thirteenth']],
+[4,'The legal separation of the races is called ___.',['segregation']],
+[4,'The ___ won the Civil War.',['north','union','the north']],
+[5,'After the Civil War, the U.S. became a leading ___ power.',['industrial']],
+[5,'Between 1870 and 1914, more than ___ million immigrants came to the U.S.',['20','twenty']],
+[5,'Most European immigrants settled first in cities on the ___ coast.',['atlantic']],
+[5,'Asian immigrants filled cities on the ___ coast.',['pacific']],
+[5,'By 1900, reformers called ___ pushed for change.',['progressives']],
+[5,'Progressives wanted to ban child ___.',['labor','labour']],
+[5,'Progressives wanted to regulate ___.',['monopolies','monopoly']],
+[5,'Women won the vote with the ___ Amendment.',['19th','19','nineteenth']],
+[5,'By 1900 most people worked ___ hours a day.',['10','ten']],
+[5,'By 1900 most people worked ___ days a week.',['5 and a half','5.5','five and a half','5 1/2']],
+[5,'There were about ___ silent movie theaters in the U.S.',['10000','10,000','ten thousand']],
+[5,'The most popular sport worldwide was ___.',['soccer','football']],
+[5,'The first modern Olympics were held in ___.',['greece','athens']],
+];
+const mc=[
+[1,'Who holds the real power in Britain\'s government?',['The monarch','Parliament','The House of Lords alone','The army'],1,'The monarch is head of state, but Parliament holds the power.'],
+[1,'How do members of the House of Lords get their seats?',['They are elected','They inherit them or are appointed','The queen picks new ones every year','They win a contest'],1,'Lords = inherited or appointed. Commons = elected.'],
+[1,'How do members of the House of Commons get their seats?',['Elected','Inherited','Appointed by the king','Chosen by the Lords'],0,'Commons = chosen by voters.'],
+[1,'In the early 1800s, about what share of British people could vote?',['5%','25%','50%','63%'],0,'Only about 5%, all men.'],
+[1,'The Reform Act of 1832 gave the vote to...',['All women','The wealthy middle class','All workers','Everyone over 18'],1,'It extended suffrage to the wealthy middle class.'],
+[1,'By about 1911, roughly what percent of British men were registered to vote?',['5%','30%','63%','100%'],2,'Even then, only about 63% of men.'],
+[1,'Which was NOT true for women in 1800s Britain?',['They could not vote','They were paid about half what men earned','They rarely went to university','They could be elected to the House of Commons'],3,'Women could not even vote.'],
+[1,'During Victoria\'s reign, power shifted to...',['The monarch','Parliament and the prime minister','The House of Lords alone','The Church'],1,'Monarchs became symbolic rulers.'],
+[1,'Under Victoria, British monarchs became...',['All-powerful','Symbolic rulers with no political power','Elected officials','Prime ministers'],1,'They kept the crown but lost political power.'],
+[1,'A proper Victorian gentleman...',['Speaks to a lady before she speaks','Gets out of the carriage first to help a lady out','Smokes at balls','Lets ladies walk alone'],1,'He also never smokes in a lady\'s presence.'],
+[1,'A proper Victorian lady...',['Never goes to a ball without an escort','Walks alone at night','Speaks to gentlemen first','Smokes in public'],0,'She also never walks alone if unmarried and under 30.'],
+[2,'What happened in Ireland after WWI?',['Irish fighters attacked and killed British officials','Ireland joined the United States','Ireland crowned its own queen','Nothing changed'],0,'Violence led to home rule, then independence.'],
+[2,'What happened to Northern Ireland?',['It became independent in 1921','It stayed part of the United Kingdom','It joined Southern Ireland in 1949','It became part of France'],1,'It still is part of the UK today.'],
+[3,'Manifest destiny was...',['The belief that the U.S. should stretch from the Atlantic to the Pacific','The law that ended slavery','Irish independence','A British voting law'],0,'Americans believed they had the right to rule coast to coast.'],
+[3,'The U.S. got the Louisiana Purchase from...',['Spain','France','Mexico','England'],1,'From France.'],
+[3,'The Florida Cession came from...',['Spain','France','England','Mexico'],0,'Florida came from Spain.'],
+[3,'Oregon was gained from...',['Mexico','Spain','England (Britain)','France'],2,'From England.'],
+[3,'What did the Mexican Cession give the U.S.?',['Florida','California and the Southwest','Oregon','Louisiana'],1,'From Mexico, after the Mexican-American War.'],
+[3,'What land did the U.S. gain after the Revolutionary War?',['Land east of the Mississippi, after the Revolutionary War','California','Texas','Florida'],0,'Land east of the Mississippi River.'],
+[4,'Why did the Civil War break out?',['Southern states wanted to secede from the Union','Britain invaded','Mexico attacked','Women demanded the vote'],0,'Secede = withdraw.'],
+[4,'What does "secede" mean?',['Withdraw from the Union','Join the Union','Vote','Free the slaves'],0,'The South tried to leave the Union.'],
+[4,'Which side was against slavery?',['The North','The South','Both','Neither'],0,'The South was for it.'],
+[4,'What was argued about as America expanded west?',['Where slavery would be allowed','Who would be king','Which language to speak','Where to hold the Olympics'],0,'New land reopened the fight over slavery.'],
+[4,'Who issued the Emancipation Proclamation?',['George Washington','Abraham Lincoln','Queen Victoria','Ulysses S. Grant'],1,'Lincoln.'],
+[4,'Did the Emancipation Proclamation free everyone right away?',['Yes, all at once','No, not all were freed until the war ended','It freed no one ever','It only applied to the North'],1,'Not every enslaved person was freed until the war ended.'],
+[4,'What officially ended slavery in the U.S.?',['Emancipation Proclamation','13th Amendment','19th Amendment','Indian Removal Act'],1,'The 13th Amendment, after the war.'],
+[4,'Who won the Civil War?',['The North','The South','Britain','No one'],0,'The North (the Union).'],
+[4,'What is segregation?',['Legal separation of the races','The right to vote','Leaving the Union','Buying land'],0,'Southern laws imposed it in hospitals, schools and other public places.'],
+[5,'After the war, the U.S. became...',['A leading industrial power','A British colony','A monarchy','Smaller'],0,'Industry boomed and immigrants poured in.'],
+[5,'How many immigrants came to the U.S. between 1870 and 1914?',['About 2 million','About 5 million','More than 20 million','About 100 million'],2,'More than 20 million.'],
+[5,'Where did most European immigrants settle first?',['Atlantic coast cities','Pacific coast cities','Texas farms','Canada'],0,'Asian immigrants filled Pacific coast cities.'],
+[5,'Where did Asian immigrants mostly settle?',['Atlantic coast cities','Pacific coast cities','Florida','London'],1,'The Pacific coast.'],
+[5,'The Progressives were...',['Reformers pushing for change around 1900','Victorian nobles','Irish rebels','Southern states'],0,'They pushed four reforms.'],
+[5,'Which was NOT a Progressive goal?',['Ban child labor','Limit working hours','Regulate monopolies','Expand slavery'],3,'Their four: child labor, hours, monopolies, votes for women.'],
+[5,'What did the 19th Amendment do?',['Ended slavery','Gave women the vote','Gave Ireland home rule','Removed Native Americans'],1,'Votes for women was a Progressive goal.'],
+[5,'By 1900, the typical work schedule was...',['6 hours, 4 days a week','10 hours a day, 5½ days a week','16 hours, 7 days a week','4 hours a day'],1,'Shorter hours meant more leisure time.'],
+[5,'Which leisure activity is NOT in your notes?',['Music halls','Silent movies','Sports','Radio shows'],3,'Music halls, silent movies and sports.'],
+[5,'About how many silent movie theaters were in the U.S.?',['100','1,000','10,000','1 million'],2,'10,000.'],
+[5,'What was the most popular sport worldwide?',['Baseball','Soccer','Cricket','Basketball'],1,'Soccer.'],
+[5,'Where were the first modern Olympics held?',['Greece','France','England','The U.S.'],0,'Greece.']];
+const tf=[
+[1,'Queen Victoria had strong political power over Parliament.',false,'Power shifted to Parliament; she was a symbolic ruler.'],
+[1,'Members of the House of Commons are elected.',true,'Lords inherit or are appointed.'],
+[1,'After the Reform Act of 1832, every British man could vote.',false,'Only the wealthy middle class gained the vote; years later only about 63% of men were registered.'],
+[1,'Women in 1800s Britain were paid about half what men earned.',true,'One of the four inequalities in your notes.'],
+[1,'A proper Victorian gentleman never smoked in a lady\'s presence.',true,'Also: let her speak first, help her out of the carriage.'],
+[2,'Northern Ireland became independent.',false,'Southern Ireland did. Northern Ireland stayed in the UK.'],
+[2,'Southern Ireland was given home rule after WWI.',true,'Later it became fully independent.'],
+[3,'Manifest destiny was the belief that the U.S. should stretch from the Atlantic to the Pacific.',true,'That idea drove expansion.'],
+[3,'The Louisiana Purchase was bought from Spain.',false,'From France. Florida came from Spain.'],
+[4,'The 13th Amendment officially ended slavery.',true,'After the Civil War.'],
+[4,'The Southern states wanted to secede from the Union.',true,'That is what started the war.'],
+[4,'After the war, segregation laws were passed in the South.',true,'In hospitals, schools and other public places.'],
+[5,'Asian immigrants mostly settled on the Atlantic coast.',false,'Pacific coast. Europeans settled on the Atlantic coast.'],
+[5,'U.S. women won the vote with the 19th Amendment.',true,'Votes for women was a Progressive goal.'],
+[5,'The first modern Olympics were held in Greece.',true,'Soccer was the most popular sport worldwide.']];
+const fixes=[
+['Emancipation Proclamation date','January 1, 1803','January 1, 1863. It was issued during the Civil War (1861–1865).'],
+['Northern Ireland','Remained a part of England','Remained part of the United Kingdom, and still is.'],
+['Texas Annexation (1845)','From Mexico','Texas had already won independence from Mexico in 1836, so it was its own country when the U.S. annexed it. Mexico still claimed it.'],
+['Faint parts of the Britain page','Hard to read','I read them as "by 1911 only about 63% of men were registered to vote" and "women could only divorce if adultery was accompanied by cruelty." Check against the slides.'],
+['Day 2','Missing','No Day 2 pages were in your photos. If you have them, send them over.']];
+
+let st={known:[],missed:[],best:null,mbest:null};
+try{const s=JSON.parse(localStorage.getItem('mp2hist')||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('mp2hist',JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ttag=t=>`<span><i class="dot" style="background:var(--t${t})"></i>${T[t]}</span>`;
+const TOP=[[0,'All topics'],[1,T[1],1],[2,T[2],2],[3,T[3],3],[4,T[4],4],[5,T[5],5]];
+const chips=(el,opts,cb)=>{let v=opts[0][0];const r=()=>{el.innerHTML=opts.map(([k,l,d])=>`<button class="chip" aria-pressed="${k===v}" data-k="${k}">${d?`<i class="dot" style="background:var(--t${d})"></i>`:''}${esc(l)}</button>`).join('')};r();
+el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const o=opts.find(x=>String(x[0])===b.dataset.k);if(!o)return;v=o[0];r();cb(v)})};
+
+/* flashcards */
+const F=[...terms.map((x,i)=>({id:'v'+i,t:x[0],k:'v',f:x[1],b:x[2]}))];
+const stats=()=>{const k=F.filter(x=>st.known.includes(x.id)).length;$('#sKnown').textContent=`${k}/${F.length}`;$('#sBest').textContent=st.best==null?'–':st.best+'%';$('#sMatch').textContent=st.mbest==null?'–':st.mbest.toFixed(1)+'s';
+$('#meters').innerHTML=[1,2,3,4,5].map(t=>{const all=F.filter(x=>x.t==t),n=all.filter(x=>st.known.includes(x.id)).length;return `<div class="meter"><div class="l">${ttag(t)}<span>${n}/${all.length}</span></div><div class="bar"><i style="width:${n/all.length*100}%;background:var(--t${t})"></i></div></div>`}).join('')};
+let fT=0,fK='all',rev=false,queue=[],flip=false;
+const buildDeck=()=>{const ids=F.filter(x=>(!fT||x.t==fT)&&(fK==='all'||x.k===fK)).map(x=>x.id);let q=ids.filter(i=>!st.known.includes(i));if(!q.length)q=ids;queue=shuf(q);showCard()};
+const showCard=()=>{flip=false;$('#card').classList.remove('flip');
+if(!queue.length){$('#cf').innerHTML=`<div class="tag"><span>Round done</span></div><div class="mid">Every card in this set is known. Shuffle to go again or pick another topic.</div>`;$('#cb').innerHTML='';$('#cActs').style.visibility='hidden';return}
+$('#cActs').style.visibility='visible';const c=F.find(x=>x.id===queue[0]);
+$('#cf').style.setProperty('--tc',`var(--t${c.t})`);$('#cb').style.setProperty('--tc',`var(--t${c.t})`);
+const kind='Term';const big=`<div class="big">${esc(c.f)}</div>`,mid=`<div class="mid">${esc(c.b)}</div>`;
+const showMeaning=rev;
+$('#cf').innerHTML=`<div class="tag">${ttag(c.t)}<span>${kind}, ${queue.length} left</span></div>${showMeaning?mid:big}<div class="hint">${showMeaning?(c.k==='d'?'What year?':'What term?'):(c.k==='d'?'What happened?':'What does it mean?')} Say it, then tap to flip.</div>`;
+setTimeout(()=>{$('#cb').innerHTML=`<div class="tag">${ttag(c.t)}<span>${kind}</span></div>${showMeaning?big:mid}<div class="hint">Did you get it?</div>`},280)};
+const doFlip=()=>{if(!queue.length)return;flip=!flip;$('#card').classList.toggle('flip',flip)};
+const grade=ok=>{if(!queue.length)return;const id=queue.shift();if(ok){if(!st.known.includes(id))st.known.push(id)}else{st.known=st.known.filter(x=>x!==id);queue.splice(Math.min(3,queue.length),0,id)}save();stats();showCard()};
+chips($('#fTopic'),TOP,v=>{fT=v;buildDeck()});
+let tx=null,swiped=false;
+$('#card').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;swiped=false},{passive:true});
+$('#card').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70){swiped=true;grade(dx>0)}},{passive:true});
+$('#card').addEventListener('click',()=>{if(swiped){swiped=false;return}doFlip()});
+$('#flipB').addEventListener('click',doFlip);$('#again').addEventListener('click',()=>grade(false));$('#got').addEventListener('click',()=>grade(true));
+$('#shuf').addEventListener('click',buildDeck);
+$('#rev').addEventListener('click',e=>{rev=!rev;e.currentTarget.setAttribute('aria-pressed',rev);showCard()});
+
+/* quiz */
+const Q=[...mc.map((x,i)=>({id:'m'+i,t:x[0],q:x[1],o:x[2],a:x[3],e:x[4],k:'mc'})),...tf.map((x,i)=>({id:'t'+i,t:x[0],q:x[1],o:['True','False'],a:x[2]?0:1,e:x[3],k:'tf'}))];
+let qT=0,qK='all',qMiss=false,qList=[],qi=0,qScore=0,qWrong=[];
+chips($('#qTopic'),TOP,v=>{qT=v});
+chips($('#qKind'),[['all','All question types'],['mc','Multiple choice'],['tf','True or false']],v=>{qK=v});
+$('#qMiss').addEventListener('click',e=>{qMiss=!qMiss;e.currentTarget.setAttribute('aria-pressed',qMiss)});
+const startQuiz=()=>{let p=Q.filter(x=>(!qT||x.t==qT)&&(qK==='all'||x.k===qK));if(qMiss)p=p.filter(x=>st.missed.includes(x.id));
+if(!p.length){$('#qBox').innerHTML='<div class="fb">No saved mistakes in this set yet. Take a regular quiz first.</div>';return}
+qList=shuf(p).slice(0,+$('#qCount').value);qi=0;qScore=0;qWrong=[];renderQ()};
+const renderQ=()=>{if(qi>=qList.length)return endQ();const it=qList[qi],ord=it.k==='tf'?[0,1]:shuf([0,1,2,3]);
+$('#qBox').innerHTML=`<div class="prog"><i style="width:${qi/qList.length*100}%"></i></div><div class="tag">${ttag(it.t)}<span>Question ${qi+1} of ${qList.length}, ${qScore} right</span></div><div class="qq">${it.k==='tf'?'True or false: ':''}${esc(it.q)}</div>
+<div class="opts ${it.k==='tf'?'tf':''}">${ord.map((oi,n)=>`<button class="opt" data-o="${oi}"><b>${it.k==='tf'?(oi?'F':'T'):'ABCD'[n]}</b><span>${esc(it.o[oi])}</span></button>`).join('')}</div><div id="qFb"></div>`};
+const pick=b=>{const it=qList[qi],ok=+b.dataset.o===it.a;document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===it.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+if(ok){qScore++;st.missed=st.missed.filter(x=>x!==it.id)}else{qWrong.push(it);if(!st.missed.includes(it.id))st.missed.push(it.id)}save();
+$('#qFb').innerHTML=`<div class="fb ${ok?'':'bad'}"><b>${ok?'Correct.':'Not quite. Answer: '+esc(it.o[it.a])+'.'}</b> ${esc(it.e)}</div><div class="acts" style="justify-content:flex-start"><button class="btn pri" id="qNext">${qi+1<qList.length?'Next question':'See results'}</button></div>`;$('#qNext').focus()};
+$('#qBox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)return pick(b);
+if(e.target.id==='qNext'){qi++;renderQ()}if(e.target.id==='qRetry'){qList=shuf(qWrong);qi=0;qScore=0;qWrong=[];renderQ()}if(e.target.id==='qAgain')startQuiz()});
+const endQ=()=>{const p=Math.round(qScore/qList.length*100);if(qList.length>=10&&(st.best==null||p>st.best)){st.best=p;save();stats()}
+$('#qBox').innerHTML=`<div class="prog"><i style="width:100%"></i></div><div class="score">${p}%</div><p>${qScore} of ${qList.length} right. ${p>=90?'Test-ready on this set.':p>=75?'Close. Redo the misses below.':'Go back over the flashcards for these, then retry.'}</p>
+${qWrong.length?`<h3 style="font-size:24px;margin-top:18px">Review these</h3><ul class="miss">${qWrong.map(x=>`<li>${esc(x.q)}<small>Answer: ${esc(x.o[x.a])}. ${esc(x.e)}</small></li>`).join('')}</ul>`:''}
+<div class="acts" style="justify-content:flex-start">${qWrong.length?'<button class="btn pri" id="qRetry">Retry the ones I missed</button>':''}<button class="btn" id="qAgain">New quiz</button></div>`};
+$('#qStart').addEventListener('click',startQuiz);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+if($('#v-cards').classList.contains('on')){if(e.key===' '){e.preventDefault();doFlip()}else if(e.key==='1')grade(false);else if(e.key==='2')grade(true)}
+if($('#v-quiz').classList.contains('on')){const os=[...document.querySelectorAll('.opt')],n='1234'.indexOf(e.key);if(n>=0&&os[n]&&!os[n].disabled)pick(os[n]);else if(e.key==='Enter'&&$('#qNext')){e.preventDefault();$('#qNext').click()}}});
+
+/* write */
+const norm=s=>s.toLowerCase().replace(/[–-]/g,' ').replace(/,/g,'').replace(/[^a-z0-9. \/%]/g,'').replace(/\s+/g,' ').replace(/^the /,'').trim();
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const W={blank:blanks.map(x=>({t:x[0],p:x[1],acc:x[2],kind:'blank'})),term:terms.map(x=>({t:x[0],p:x[2],acc:[x[1],...x[3]],kind:'term'}))};
+let wK='blank',wT=0,wQ=[],wState=0,wRight=0,wDone=0,wMissed=false,wTotal=0;
+const wBuild=()=>{wQ=shuf(W[wK].filter(x=>!wT||x.t==wT));wTotal=wQ.length;wRight=0;wDone=0;showW()};
+const showW=()=>{if(!wQ.length){$('#wQ').textContent='All done in this set.';$('#wTag').innerHTML='';$('#wFb').innerHTML='<div class="fb">Nice. Pick another set, or press Check to start this one over.</div>';wState=2;return}
+const it=wQ[0];wState=0;wMissed=false;$('#wTag').innerHTML=`${ttag(it.t)}<span>${wQ.length} left</span>`;
+$('#wQ').innerHTML=it.kind==='blank'?esc(it.p).replace('___','<span class="blank"></span>'):`<span style="color:var(--mut);font-size:.75em;display:block">${'Which term means'}</span>${esc(it.p)}`;
+$('#wIn').value='';$('#wFb').innerHTML='';$('#wBtn').textContent='Check';$('#wProg').style.width=(wTotal?(wTotal-wQ.length)/wTotal*100:0)+'%'};
+const checkW=reveal=>{const it=wQ[0],v=norm($('#wIn').value);let ok=false,close=false;
+if(!reveal&&v){ok=it.acc.some(a=>norm(a)===v);if(!ok)close=it.acc.some(a=>!/\d/.test(a)&&a.length>4&&lev(norm(a),v)<=2)}
+wDone++;if(ok||close)wRight++;else wMissed=true;wState=1;$('#wBtn').textContent='Next';
+$('#wFb').innerHTML=`<div class="fb ${ok||close?'':'bad'}"><b>${ok?'Correct.':close?'Counted, but check the spelling:':reveal?'Answer:':'Not quite. Answer:'}</b> ${ok?'':esc(it.acc[0])}${!ok&&!close?' <span style="color:var(--mut)">(it will come back)</span>':''}</div>`;
+$('#wScore').textContent=`${wRight} of ${wDone} right this session`};
+$('#wForm').addEventListener('submit',e=>{e.preventDefault();if(wState===2)return wBuild();if(wState===1){const it=wQ.shift();if(wMissed)wQ.splice(Math.min(4,wQ.length),0,it);showW();$('#wIn').focus()}else checkW(false)});
+$('#wShow').addEventListener('click',()=>{if(wState===0)checkW(true)});
+$('#wHint').addEventListener('click',()=>{if(wState!==0||!wQ.length)return;const a=wQ[0].acc[0];$('#wFb').innerHTML=`<div class="fb">Hint: ${esc(a.split(' ').map(w=>w[0]+' _'.repeat(w.length-1)).join('   '))} (${a.replace(/\s/g,'').length} characters)</div>`});
+chips($('#wKind'),[['blank','Fill in the blank'],['term','Term from its meaning']],v=>{wK=v;wBuild()});
+chips($('#wTopic'),TOP,v=>{wT=v;wBuild()});
+
+/* match */
+let mK='terms',mT=0,mSel=null,mT0=0,mIv=null,mOk=0,mBad=0,mN=0;
+const tick=()=>{$('#mTime').textContent=((Date.now()-mT0)/1000).toFixed(1)+'s'};
+const mStart=()=>{const src=mK==='terms'?terms.map((x,i)=>({id:i,t:x[0],l:x[1],r:x[2]})):[];
+const pool=src.filter(x=>!mT||x.t==mT),pick=shuf(pool).slice(0,6);mN=pick.length;mOk=0;mBad=0;mSel=null;mT0=Date.now();clearInterval(mIv);mIv=setInterval(tick,100);$('#mFb').innerHTML='';
+$('#mBox').innerHTML=`<div class="mgrid"><div class="mcol">${shuf(pick).map(x=>`<button class="mt t" data-m="${x.id}" data-s="l">${esc(x.l)}</button>`).join('')}</div><div class="mcol">${shuf(pick).map(x=>`<button class="mt" data-m="${x.id}" data-s="r">${esc(x.r)}</button>`).join('')}</div></div>`};
+$('#mBox').addEventListener('click',e=>{const b=e.target.closest('.mt');if(!b||b.classList.contains('done'))return;
+if(!mSel||mSel.dataset.s===b.dataset.s){if(mSel)mSel.setAttribute('aria-pressed','false');if(mSel===b){mSel=null;return}mSel=b;b.setAttribute('aria-pressed','true');return}
+const a=mSel;a.setAttribute('aria-pressed','false');mSel=null;
+if(a.dataset.m===b.dataset.m){[a,b].forEach(x=>{x.classList.add('done');x.disabled=true});mOk++;
+if(mOk===mN){clearInterval(mIv);const s=(Date.now()-mT0)/1000+mBad*2;tick();const best=st.mbest==null||s<st.mbest;if(best&&mN===6){st.mbest=s;save();stats()}
+$('#mFb').innerHTML=`<div class="fb"><b>Done in ${s.toFixed(1)}s</b>${mBad?` (includes a 2s penalty for each of ${mBad} wrong ${mBad===1?'try':'tries'})`:''}. ${best&&mN===6?'New best time!':''} <button class="btn pri" id="mAgain" style="margin-left:8px">Play again</button></div>`}}
+else{mBad++;[a,b].forEach(x=>x.classList.add('bad'));setTimeout(()=>[a,b].forEach(x=>x.classList.remove('bad')),550)}});
+$('#mFb').addEventListener('click',e=>{if(e.target.id==='mAgain')mStart()});
+$('#mNew').addEventListener('click',mStart);
+chips($('#mTopic'),TOP,v=>{mT=v;mStart()});
+
+
+/* fixes */
+$('#fixList').innerHTML=fixes.map(([h,y,b])=>`<div class="fix"><h3>${esc(h)}</h3><p class="y"><small>Your notes</small>${esc(y)}</p><p><small>Correct version</small>${esc(b)}</p></div>`).join('');
+
+/* routing */
+const views=['cards','quiz','write','match','fixes'];
+const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'cards';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){location.hash=b.dataset.v;route()}});
+window.addEventListener('hashchange',route);
+stats();buildDeck();startQuiz();wBuild();mStart();route();
+}
+</script>
+</body></html>
