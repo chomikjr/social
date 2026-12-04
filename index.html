@@ -122,7 +122,7 @@ kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 <div class="stats"><div class="stat"><b id="sKnown">0</b><span>flashcards known</span></div><div class="stat"><b id="sBest">–</b><span>best quiz</span></div><div class="stat"><b id="sMatch">–</b><span>best match time</span></div></div>
 </div></div></header>
 <div class="nav band"><div class="wrap"><nav class="tabs" role="tablist" aria-label="Study modes">
-<button role="tab" data-v="cards">Flashcards</button><button role="tab" data-v="quiz">Quiz</button><button role="tab" data-v="write">Write</button><button role="tab" data-v="match">Match</button><button role="tab" data-v="fixes">Note fixes</button>
+<button role="tab" data-v="cards">Flashcards</button><button role="tab" data-v="quiz">Quiz</button><button role="tab" data-v="write">Write</button><button role="tab" data-v="match">Match</button>
 </nav></div></div>
 
 <main class="band"><div class="wrap">
@@ -156,10 +156,6 @@ kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 <div id="mBox"></div><div id="mFb"></div></div></section>
 
 
-<section class="view" id="v-fixes"><div class="qz" style="max-width:1000px">
-<h2 style="font-size:34px">Fix these in your notes</h2>
-<p style="color:var(--mut)">Everything else in the notes checks out. The site and the study guide already use the fixed versions.</p>
-<div id="fixList"></div></div></section>
 </div></main>
 
 <section class="band how"><div class="wrap">
@@ -171,7 +167,7 @@ kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 <div><h3>Race the clock</h3><p>Play <a href="#match">Match</a> until you can clear a round fast with no misses. Speed shows the terms are really locked in.</p></div>
 </div>
 <div class="plan">
-<p><b>Day 1.</b> Read the study guide and <a href="#fixes">note fixes</a>. Go through every flashcard until each one is known.</p>
+<p><b>Day 1.</b> Read the study guide. Go through every flashcard until each one is known.</p>
 <p><b>Day 2.</b> Write mode on every fill-in-the-blank, then three Match rounds.</p>
 <p><b>Night before.</b> One 20-question quiz, redo your mistakes, one Match round. Then sleep.</p>
 </div></div></section>
@@ -322,12 +318,6 @@ const tf=[
 [5,'Asian immigrants mostly settled on the Atlantic coast.',false,'Pacific coast. Europeans settled on the Atlantic coast.'],
 [5,'U.S. women won the vote with the 19th Amendment.',true,'Votes for women was a Progressive goal.'],
 [5,'The first modern Olympics were held in Greece.',true,'Soccer was the most popular sport worldwide.']];
-const fixes=[
-['Emancipation Proclamation date','January 1, 1803','January 1, 1863. It was issued during the Civil War (1861–1865).'],
-['Northern Ireland','Remained a part of England','Remained part of the United Kingdom, and still is.'],
-['Texas Annexation (1845)','From Mexico','Texas had already won independence from Mexico in 1836, so it was its own country when the U.S. annexed it. Mexico still claimed it.'],
-['Faint parts of the Britain page','Hard to read','I read them as "by 1911 only about 63% of men were registered to vote" and "women could only divorce if adultery was accompanied by cruelty." Check against the slides.'],
-['Day 2','Missing','No Day 2 pages were in your photos. If you have them, send them over.']];
 
 let st={known:[],missed:[],best:null,mbest:null};
 try{const s=JSON.parse(localStorage.getItem('mp2hist')||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
@@ -430,11 +420,9 @@ $('#mNew').addEventListener('click',mStart);
 chips($('#mTopic'),TOP,v=>{mT=v;mStart()});
 
 
-/* fixes */
-$('#fixList').innerHTML=fixes.map(([h,y,b])=>`<div class="fix"><h3>${esc(h)}</h3><p class="y"><small>Your notes</small>${esc(y)}</p><p><small>Correct version</small>${esc(b)}</p></div>`).join('');
 
 /* routing */
-const views=['cards','quiz','write','match','fixes'];
+const views=['cards','quiz','write','match'];
 const route=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'cards';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){location.hash=b.dataset.v;route()}});
 window.addEventListener('hashchange',route);
